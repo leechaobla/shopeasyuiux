@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: #f8f9fc;
+      color: #222;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      background: #2a7cf7;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      font-weight: 600;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .details-container {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .details-container img {
+      width: 85%;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .details-container h2 {
+      margin-top: 15px;
+      font-size: 22px;
+    }
+
+    .details-container p {
+      color: #555;
+      margin: 5px 0;
+    }
+
+    #add-to-cart-btn {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #2a7cf7;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #add-to-cart-btn:hover {
+      background: #1e60d3;
+    }
+
+    /* ---------- Popup Styles ---------- */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .popup-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      width: 80%;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .quantity-selector {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .quantity-selector button {
+      background: #2a7cf7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .quantity-selector span {
+      font-size: 18px;
+      font-weight: bold;
+      min-width: 25px;
+      text-align: center;
+    }
+
+    .popup-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cancel-btn,
+    .confirm-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .cancel-btn {
+      background: #ccc;
+      color: #333;
+    }
+
+    .confirm-btn {
+      background: #2a7cf7;
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2a7cf7;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 200;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      padding: 10px 0;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .bottom-nav .active {
+      color: #2a7cf7;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="logo">ShopEasy</div>
+      <div style="width: 20px"></div>
+    </div>
+
+    <div id="product-details" class="details-container">
+      <img id="detail-image" src="" alt="Product Image" />
+      <h2 id="detail-name"></h2>
+      <p id="detail-price"></p>
+      <p id="detail-description"></p>
+      <button id="add-to-cart-btn">Add to Cart</button>
+    </div>
+
+    <!-- Popup -->
+    <div id="quantity-popup" class="popup-overlay hidden">
+      <div class="popup-box">
+        <h3>Select Quantity</h3>
+        <div class="quantity-selector">
+          <button id="decrease">−</button>
+          <span id="quantity">1</span>
+          <button id="increase">+</button>
+        </div>
+        <div class="popup-actions">
+          <button id="cancel-popup" class="cancel-btn">Cancel</button>
+          <button id="confirm-popup" class="confirm-btn">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button onclick="window.location.href='index.html'">🏠</button>
+      <button onclick="window.location.href='cart.html'">🛒</button>
+      <button onclick="window.location.href='profile.html'">👤</button>
+    </nav>
+  </div>
+
+  <script>
+    const products = {
+      1: {
+        id: 1,
+        name: "Wireless Earbuds",
+        price: 99.0,
+        image:
+          "https://jblonlinestore.com.my/cdn/shop/files/JBLWaveBeamTrueWireless.jpg?v=1756188709",
+        description:
+          "High-quality sound, long battery life, and ergonomic design."
+      },
+      2: {
+        id: 2,
+        name: "Smart Watch",
+        price: 129.0,
+        image:
+          "https://contents.mediadecathlon.com/p2520773/k$68227167a8ef6c5f20f9c6db2a77b763/multisport-hrm-smart-watch-cw500-s-green-decathlon-8801202.jpg?f=1920x0&format=auto",
+        description:
+          "Track fitness, monitor heart rate, and stay connected all day."
+      },
+      3: {
+        id: 3,
+        name: "Running Shoes",
+        price: 199.0,
+        image:
+          "https://brooksrunning.com.my/wp-content/uploads/2024/09/110447_099_L_Glycerin_Max.jpg",
+        description:
+          "Lightweight, breathable, and perfect for long-distance running."
+      },
+      4: {
+        id: 4,
+        name: "Bluetooth Speaker",
+        price: 89.0,
+        image:
+          "https://jblonlinestore.com.my/cdn/shop/files/JBLFlip6PortableWaterproofBluetoothSpeaker.png?v=1743926625",
+        description:
+          "Portable, powerful bass, and long-lasting battery for parties."
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get("id");
+    const product = products[productId];
+
+    if (product) {
+      document.getElementById("detail-name").textContent = product.name;
+      document.getElementById("detail-price").textContent =
+        "RM" + product.price.toFixed(2);
+      document.getElementById("detail-image").src = product.image;
+      document.getElementById("detail-description").textContent =
+        product.description;
+    } else {
+      document.getElementById("product-details").innerHTML =
+        "<p>Product not found.</p>";
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+
+    const popup = document.getElementById("quantity-popup");
+    const addBtn = document.getElementById("add-to-cart-btn");
+    const cancelPopup = document.getElementById("cancel-popup");
+    const confirmPopup = document.getElementById("confirm-popup");
+    const increaseBtn = document.getElementById("increase");
+    const decreaseBtn = document.getElementById("decrease");
+    const quantityText = document.getElementById("quantity");
+    let quantity = 1;
+
+    addBtn.addEventListener("click", () => {
+      popup.classList.remove("hidden");
+      quantity = 1;
+      quantityText.textContent = quantity;
+    });
+
+    cancelPopup.addEventListener("click", () => popup.classList.add("hidden"));
+    increaseBtn.addEventListener("click", () => {
+      quantity++;
+      quantityText.textContent = quantity;
+    });
+    decreaseBtn.addEventListener("click", () => {
+      if (quantity > 1) {
+        quantity--;
+        quantityText.textContent = quantity;
+      }
+    });
+
+    confirmPopup.addEventListener("click", () => {
+      addToCart(product, quantity);
+      popup.classList.add("hidden");
+    });
+
+    function addToCart(product, quantity) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existing = cart.find(item => item.id === product.id);
+
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          quantity: quantity
+        });
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+
+      // ✅ Toast message
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = `${product.name} (x${quantity}) added to cart 🛒`;
+      document.body.appendChild(toast);
+
+      setTimeout(() => (toast.style.opacity = "1"), 50);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 400);
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #2a7cf7, #559dff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .login-container {
+      background: #fff;
+      padding: 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      width: 350px;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+      position: relative;
+    }
+
+    h2 {
+      color: #2a7cf7;
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2a7cf7;
+      box-shadow: 0 0 8px rgba(42,124,247,0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #2a7cf7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      margin-top: 15px;
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    button:hover {
+      background: #1e5fc1;
+      transform: translateY(-2px);
+    }
+
+    p {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    a {
+      color: #2a7cf7;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.25s;
+    }
+
+    a:hover {
+      color: #1e5fc1;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2a7cf7;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s, bottom 0.4s;
+      font-weight: 500;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 80px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login</h2>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button onclick="login()">Login</button>
+    <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(message, callback) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+        if (callback) callback();
+      }, 2000);
+    }
+
+    function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      const storedUser = JSON.parse(localStorage.getItem("userData"));
+
+      if (!storedUser) {
+        showToast("No user found. Please sign up first.");
+        return;
+      }
+
+      if (email === storedUser.email && password === storedUser.password) {
+        showToast("Login successful!", () => {
+          window.location.href = "index.html";
+        });
+      } else {
+        showToast("Invalid email or password!");
+      }
+    }
+  </script>
+</body>
+</html>

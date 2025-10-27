@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 🧺 Cart Page Styling */
+    .cart-container {
+      padding: 15px;
+      flex: 1;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 12px;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .cart-info {
+      flex: 1;
+    }
+
+    .cart-info h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .cart-info p {
+      margin: 5px 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .quantity-control button {
+      background: #2a7cf7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: red;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .cart-total {
+      text-align: right;
+      padding: 15px;
+      font-weight: bold;
+      font-size: 18px;
+      border-top: 1px solid #ddd;
+    }
+
+    .checkout-btn {
+      display: block;
+      width: 90%;
+      margin: 10px auto 80px auto;
+      padding: 12px;
+      background: #2a7cf7;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #777;
+      margin-top: 50px;
+    }
+
+    /* Toast Styling */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #2a7cf7;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      display: none;
+      z-index: 1000;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 🔹 Top Bar -->
+    <div class="top-bar">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="logo">Your Cart</div>
+    </div>
+
+    <!-- 🛒 Cart Items -->
+    <div class="cart-container" id="cart-container">
+      <p class="empty-message">Your cart is empty 😔</p>
+    </div>
+
+    <!-- 💸 Total & Checkout -->
+    <div class="cart-total" id="cart-total">Total: RM0.00</div>
+    <button class="checkout-btn" id="checkout-btn">Proceed to Checkout</button>
+
+    <!-- Toast Message -->
+    <div id="toast" class="toast">Item removed from cart</div>
+
+    <!-- 🔹 Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button onclick="window.location.href='index.html'">🏠 </button>
+      <button class="active">🛒</button>
+      <button onclick="window.location.href='profile.html'">👤</button>
+    </nav>
+  </div>
+
+  <script>
+    // 🔙 Go back
+    function goBack() {
+      window.history.back();
+    }
+
+    const cartContainer = document.getElementById("cart-container");
+    const totalDisplay = document.getElementById("cart-total");
+    const toast = document.getElementById("toast");
+
+    function loadCart() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cartContainer.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = "<p class='empty-message'>Your cart is empty 😔</p>";
+        totalDisplay.textContent = "Total: RM0.00";
+        return;
+      }
+
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price * item.quantity;
+
+        const div = document.createElement("div");
+        div.classList.add("cart-item");
+        div.innerHTML = `
+          <img src="${item.image}" alt="${item.name}">
+          <div class="cart-info">
+            <h4>${item.name}</h4>
+            <p>RM${item.price.toFixed(2)}</p>
+            <div class="quantity-control">
+              <button onclick="updateQuantity(${index}, -1)">−</button>
+              <span>${item.quantity}</span>
+              <button onclick="updateQuantity(${index}, 1)">+</button>
+              <button class="remove-btn" onclick="removeItem(${index})">🗑️</button>
+            </div>
+          </div>
+        `;
+        cartContainer.appendChild(div);
+      });
+
+      totalDisplay.textContent = `Total: RM${total.toFixed(2)}`;
+    }
+
+    // 🔢 Update item quantity
+    function updateQuantity(index, change) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart[index].quantity += change;
+      if (cart[index].quantity <= 0) cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      loadCart();
+    }
+
+    // 🗑️ Remove item
+    function removeItem(index) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      loadCart();
+
+      // Show Toast Message
+      showToast();
+    }
+
+    // 💳 Checkout
+    document.getElementById("checkout-btn").addEventListener("click", () => {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      localStorage.setItem("checkoutCart", JSON.stringify(cart));
+
+      // Navigate to checkout page
+      window.location.href = "checkout.html";
+    });
+
+    // 🚀 Load cart on page load
+    loadCart();
+
+    // Function to show the toast message
+    function showToast() {
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 3000); // Toast disappears after 3 seconds
+    }
+  </script>
+</body>
+</html>

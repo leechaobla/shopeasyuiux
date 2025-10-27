@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: "Poppins", sans-serif; background: #f5f6fa; margin: 0; }
+    .app-container { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Bar */
+    .top-bar {
+      background: linear-gradient(135deg, #2a7cf7, #559dff);
+      color: white;
+      text-align: center;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Confirmation Section */
+    .confirmation-container {
+      flex: 1;
+      text-align: center;
+      padding: 30px 20px 80px 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .confirmation-container h2 {
+      color: #2a7cf7;
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .confirmation-container p {
+      font-size: 16px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    /* Order Card */
+    .order-summary {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: left;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .order-summary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+
+    .order-summary p {
+      margin: 8px 0;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .order-summary p strong {
+      color: #2a7cf7;
+    }
+
+    /* Back Home Button */
+    .back-home-btn {
+      margin-top: 25px;
+      padding: 14px 25px;
+      background: #2a7cf7;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .back-home-btn:hover {
+      background: #1e5fc1;
+      transform: translateY(-2px);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #777;
+    }
+
+    .bottom-nav button.active {
+      color: #2a7cf7;
+      font-weight: bold;
+    }
+
+    /* Fade In Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">Order Confirmed</div>
+
+    <div class="confirmation-container">
+      <h2>✅ Thank you for your purchase!</h2>
+      <p>Your order has been placed successfully.</p>
+      <p>We've saved your order details below:</p>
+
+      <div id="order-summary" class="order-summary"></div>
+
+      <button class="back-home-btn" onclick="window.location.href='index.html'">Back to Home</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <button onclick="window.location.href='index.html'">🏠</button>
+      <button onclick="window.location.href='cart.html'">🛒</button>
+      <button onclick="window.location.href='profile.html'">👤</button>
+    </nav>
+  </div>
+
+  <script>
+    const activeOrders = JSON.parse(localStorage.getItem("activeOrders")) || [];
+    const orderSummaryDiv = document.getElementById("order-summary");
+
+    if (activeOrders.length > 0) {
+      const lastOrder = activeOrders.slice(-1)[0]; // get last order
+      orderSummaryDiv.innerHTML = `
+        <p><strong>Product:</strong> ${lastOrder.name}</p>
+        <p><strong>Quantity:</strong> ${lastOrder.quantity}</p>
+        <p><strong>Price:</strong> RM${(lastOrder.price * lastOrder.quantity).toFixed(2)}</p>
+        <p><strong>Payment Method:</strong> ${lastOrder.paymentMethod}</p>
+        <p><strong>Delivery Name:</strong> ${lastOrder.delivery.name}</p>
+        <p><strong>Address:</strong> ${lastOrder.delivery.address}</p>
+        <p><strong>Phone:</strong> ${lastOrder.delivery.phone}</p>
+      `;
+    } else {
+      orderSummaryDiv.innerHTML = "<p>No order details found.</p>";
+    }
+  </script>
+</body>
+</html>

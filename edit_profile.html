@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Profile</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, #2a7cf7, #559dff);
+      color: white;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+
+    .form-container {
+      padding: 30px 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    label {
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      transition: all 0.25s;
+    }
+
+    input:focus {
+      border-color: #2a7cf7;
+      box-shadow: 0 0 8px rgba(42, 124, 247, 0.2);
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: #2a7cf7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: background 0.25s, transform 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      background: #1f5fd1;
+      transform: translateY(-2px);
+    }
+
+    .cancel-btn {
+      width: 100%;
+      padding: 14px;
+      background: #e0e0e0;
+      color: #333;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 8px;
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    .cancel-btn:hover {
+      background: #cfcfcf;
+      transform: translateY(-1px);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s, bottom 0.4s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 70px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      Edit Profile
+    </div>
+
+    <div class="form-container">
+      <form id="edit-form">
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Enter your email" required />
+
+        <button type="submit" class="btn">Save Changes</button>
+        <button type="button" class="cancel-btn" onclick="goBack()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Profile updated successfully!</div>
+
+  <script>
+    // Load current user info
+    document.addEventListener("DOMContentLoaded", () => {
+      const userData = JSON.parse(localStorage.getItem("userData"));
+      if (userData) {
+        document.getElementById("name").value = userData.name || "";
+        document.getElementById("email").value = userData.email || "";
+      }
+    });
+
+    // Save changes
+    document.getElementById("edit-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!name || !email) {
+        showToast("Please fill in all fields!");
+        return;
+      }
+
+      const updatedUser = { name, email };
+      localStorage.setItem("userData", JSON.stringify(updatedUser));
+      showToast("Profile updated successfully!");
+
+      setTimeout(() => {
+        window.location.href = "profile.html";
+      }, 1300);
+    });
+
+    function goBack() {
+      window.location.href = "profile.html";
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+  </script>
+</body>
+</html>

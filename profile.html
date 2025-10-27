@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Profile</title>
+<style>
+  body { font-family: "Poppins", sans-serif; background: #f5f6fa; margin: 0; padding: 0; }
+  .app-container { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* Top Bar */
+  .top-bar { background: linear-gradient(135deg, #2a7cf7, #559dff); color: white; padding: 14px; text-align: center; font-size: 20px; font-weight: 600; position: sticky; top: 0; z-index: 10; }
+
+  /* Profile Card */
+  .profile-card { display: flex; flex-direction: column; align-items: center; background: white; border-radius: 16px; padding: 20px; margin: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; }
+  .profile-avatar { width: 90px; height: 90px; border-radius: 50%; border: 4px solid #2a7cf7; object-fit: cover; }
+  .edit-profile { position: absolute; top: 15px; right: 15px; background: #2a7cf7; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 16px; }
+  .profile-card h2 { margin: 10px 0 4px 0; font-size: 18px; }
+  .profile-card p { color: #555; margin: 2px 0; font-size: 14px; }
+
+  /* Tabs */
+  .orders-tabs { display: flex; justify-content: space-around; margin: 10px 15px; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.05); background: #fff; }
+  .orders-tabs button { flex: 1; padding: 12px 0; border: none; background: none; font-size: 16px; cursor: pointer; transition: all 0.3s; }
+  .orders-tabs button.active { background: #2a7cf7; color: white; font-weight: 600; }
+
+  /* Orders List */
+  .orders-container { padding: 10px 15px; flex-grow: 1; overflow-y: auto; animation: fadeIn 0.4s ease; }
+  .order-card { background: white; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 12px; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+  .order-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .order-card img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; }
+  .order-details { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .order-details p { margin: 0; font-size: 14px; color: #333; }
+  .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; color: white; font-weight: 500; }
+  .status.Shipped { background: #ffa500; }
+  .status.Delivered { background: #2ecc71; }
+
+  /* Logout */
+  .logout-btn { background: #ff4d4f; color: white; border: none; border-radius: 12px; padding: 12px; margin: 15px; font-size: 16px; cursor: pointer; font-weight: 600; }
+
+  /* Bottom Nav */
+  .bottom-nav { display: flex; justify-content: space-around; padding: 10px 0; background: #fff; border-top: 1px solid #ddd; position: sticky; bottom: 0; z-index: 10; }
+  .bottom-nav button { background: none; border: none; font-size: 22px; cursor: pointer; }
+  .bottom-nav button.active { color: #2a7cf7; font-weight: bold; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 0.4s, bottom 0.4s; }
+  .toast.show { opacity: 1; bottom: 100px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Modal styles */
+  .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 100; }
+  .modal-content { background:#fff; padding:20px; border-radius:12px; width:300px; text-align:center; position:relative; animation: fadeIn 0.3s ease; }
+  .modal-content img { width:100px; height:100px; object-fit:cover; border-radius:8px; margin-bottom:10px; }
+  .close-btn { position:absolute; top:10px; right:15px; font-size:22px; cursor:pointer; }
+  .modal-actions button { margin:10px 5px; padding:10px 12px; border:none; border-radius:8px; cursor:pointer; font-weight:600; }
+  #cancel-order-btn { background:#ff4d4f; color:white; }
+  #mark-delivered-btn { background:#2a7cf7; color:white; }
+
+  /* Shipment progress */
+  .progress-bar { width:100%; background:#eee; border-radius:12px; overflow:hidden; margin:8px 0; height:12px; }
+  .progress { height:100%; background:#2a7cf7; width:0%; transition: width 0.3s ease; }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">My Profile</div>
+
+  <div class="profile-card">
+    <button class="edit-profile" onclick="editProfile()">✎</button>
+    <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" class="profile-avatar" alt="User Avatar">
+    <h2 id="user-name">Guest User</h2>
+    <p id="user-email">Not logged in</p>
+  </div>
+
+  <div class="orders-tabs">
+    <button id="tab-active" class="active" onclick="showTab('active')">Active Orders</button>
+    <button id="tab-history" onclick="showTab('history')">Order History</button>
+  </div>
+
+  <div id="active-orders" class="orders-container"></div>
+  <div id="order-history" class="orders-container" style="display:none;"></div>
+
+  <button id="logout-btn" class="logout-btn" style="display:none;">Logout</button>
+
+  <nav class="bottom-nav">
+    <button onclick="window.location.href='index.html'">🏠</button>
+    <button onclick="window.location.href='cart.html'">🛒</button>
+    <button class="active">👤</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<!-- Order Modal -->
+<div id="order-modal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn">&times;</span>
+    <h3 id="modal-product-name"></h3>
+    <img id="modal-product-img" src="" alt="Product Image">
+    <p><strong>Quantity:</strong> <span id="modal-quantity"></span></p>
+    <p><strong>Price:</strong> RM<span id="modal-price"></span></p>
+    <p><strong>Status:</strong> <span id="modal-status"></span></p>
+    <p><strong>Payment:</strong> <span id="modal-payment"></span></p>
+    <p><strong>Delivery:</strong> <span id="modal-delivery"></span></p>
+    <div class="progress-bar"><div id="shipment-progress" class="progress"></div></div>
+    <div class="modal-actions">
+      <button id="cancel-order-btn">Cancel Order</button>
+      <button id="mark-delivered-btn">Mark Delivered</button>
+    </div>
+  </div>
+</div>
+
+<script src="products.js"></script>
+<script>
+// User & Orders Setup
+document.addEventListener("DOMContentLoaded", () => {
+  const userData = JSON.parse(localStorage.getItem("userData"));
+  if(userData){
+    document.getElementById("user-name").textContent = userData.name;
+    document.getElementById("user-email").textContent = userData.email;
+    document.getElementById("logout-btn").style.display = "block";
+  }
+
+  const waitForProducts = setInterval(() => {
+    if(typeof products !== "undefined"){
+      clearInterval(waitForProducts);
+      window.activeOrders = JSON.parse(localStorage.getItem("activeOrders")) || [];
+      window.orderHistory = JSON.parse(localStorage.getItem("orderHistory")) || [];
+      renderOrders();
+    }
+  },50);
+});
+
+// Render Orders
+function renderOrders(){
+  const activeContainer = document.getElementById("active-orders");
+  const historyContainer = document.getElementById("order-history");
+
+  activeContainer.innerHTML = activeOrders.length ? "" : "<p>No active orders.</p>";
+  activeOrders.forEach((order,index)=>{
+    const product = products.find(p=>p.id==order.productId);
+    if(!product) return;
+
+    const div = document.createElement("div");
+    div.classList.add("order-card");
+    div.innerHTML = `
+      <img src="${product.img}" alt="${product.name}">
+      <div class="order-details">
+        <p><strong>${product.name}</strong> x${order.quantity}</p>
+        <p>Price: RM${(product.price*order.quantity).toFixed(2)}</p>
+        <span class="status ${order.status}">${order.status}</span>
+      </div>
+    `;
+    div.onclick = () => openOrderModal(index);
+    activeContainer.appendChild(div);
+  });
+
+  historyContainer.innerHTML = orderHistory.length ? "" : "<p>No completed orders.</p>";
+  orderHistory.forEach(order=>{
+    const product = products.find(p=>p.id==order.productId);
+    if(!product) return;
+    const div = document.createElement("div");
+    div.classList.add("order-card");
+    div.innerHTML = `
+      <img src="${product.img}" alt="${product.name}">
+      <div class="order-details">
+        <p><strong>${product.name}</strong> x${order.quantity}</p>
+        <p>Price: RM${(product.price*order.quantity).toFixed(2)}</p>
+        <span class="status ${order.status}">${order.status}</span>
+      </div>
+    `;
+    historyContainer.appendChild(div);
+  });
+}
+
+// Tabs
+function showTab(tab){
+  document.getElementById("active-orders").style.display = tab==="active"?"block":"none";
+  document.getElementById("order-history").style.display = tab==="history"?"block":"none";
+  document.getElementById("tab-active").classList.toggle("active",tab==="active");
+  document.getElementById("tab-history").classList.toggle("active",tab==="history");
+}
+
+// Toast
+function showToast(message){
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),2500);
+}
+
+// Edit Profile
+function editProfile(){
+  window.location.href="edit_profile.html";
+}
+
+// Logout
+document.getElementById("logout-btn").addEventListener("click",()=>{
+  localStorage.removeItem("userData");
+  localStorage.removeItem("activeOrders");
+  localStorage.removeItem("orderHistory");
+  showToast("Logged out successfully!");
+  setTimeout(()=>window.location.href="login.html",1200);
+});
+
+// Modal
+const modal = document.getElementById("order-modal");
+const closeBtn = modal.querySelector(".close-btn");
+let currentOrderIndex = null;
+
+function openOrderModal(index){
+  currentOrderIndex = index;
+  const order = activeOrders[index];
+  const product = products.find(p => p.id == order.productId);
+  if(!product) return;
+
+  modal.style.display = "flex";
+  document.getElementById("modal-product-name").textContent = product.name;
+  document.getElementById("modal-product-img").src = product.img;
+  document.getElementById("modal-quantity").textContent = order.quantity;
+  document.getElementById("modal-price").textContent = (product.price*order.quantity).toFixed(2);
+  document.getElementById("modal-status").textContent = order.status;
+  document.getElementById("modal-payment").textContent = order.paymentMethod || "N/A";
+  document.getElementById("modal-delivery").textContent = order.delivery ? `${order.delivery.name}, ${order.delivery.address}` : "N/A";
+
+  // Shipment progress
+  const progress = document.getElementById("shipment-progress");
+  progress.style.width = order.status === "Delivered" ? "100%" : order.status==="Shipped" ? "60%" : "0%";
+
+  // Disable buttons if delivered
+  document.getElementById("cancel-order-btn").disabled = order.status === "Delivered";
+  document.getElementById("mark-delivered-btn").disabled = order.status === "Delivered";
+}
+
+closeBtn.onclick = () => modal.style.display="none";
+window.onclick = e => { if(e.target===modal) modal.style.display="none"; }
+
+// Cancel order
+document.getElementById("cancel-order-btn").onclick = () => {
+  if(!confirm("Are you sure you want to cancel this order?")) return;
+  activeOrders.splice(currentOrderIndex,1);
+  localStorage.setItem("activeOrders",JSON.stringify(activeOrders));
+  renderOrders();
+  modal.style.display="none";
+  showToast("Order cancelled!");
+}
+
+// Mark delivered
+document.getElementById("mark-delivered-btn").onclick = () => {
+  const order = activeOrders.splice(currentOrderIndex,1)[0];
+  order.status="Delivered";
+  orderHistory.push(order);
+  localStorage.setItem("activeOrders",JSON.stringify(activeOrders));
+  localStorage.setItem("orderHistory",JSON.stringify(orderHistory));
+  renderOrders();
+  modal.style.display="none";
+  showToast("Order marked as delivered!");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      background: #f4f6fb;
+      font-family: "Poppins", sans-serif;
+      color: #333;
+      margin: 0;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #2a7cf7, #559dff);
+      color: white;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .top-bar .back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 22px;
+      margin-right: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .top-bar .back-btn:hover { transform: scale(1.2); }
+
+    .checkout-container {
+      padding: 15px;
+      flex: 1;
+      margin-bottom: 80px;
+    }
+
+    .checkout-item {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      padding: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.2s ease;
+    }
+    .checkout-item:hover { transform: scale(1.02); }
+
+    .checkout-item img {
+      width: 75px;
+      height: 75px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .checkout-item-details p {
+      margin: 3px 0;
+      font-size: 14px;
+      color: #555;
+    }
+    .checkout-item-details p strong {
+      font-size: 15px;
+      color: #222;
+    }
+
+    .total-section {
+      text-align: right;
+      font-weight: bold;
+      margin: 20px 0;
+      font-size: 17px;
+      color: #222;
+    }
+
+    #checkout-form input,
+    #checkout-form select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    #checkout-form input:focus,
+    #checkout-form select:focus { border-color: #2a7cf7; }
+    #checkout-form select { cursor: pointer; }
+
+    .confirm-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #2a7cf7, #559dff);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 600;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .confirm-btn:hover { background: #1e5fc1; transform: scale(1.02); }
+
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .bottom-nav button:hover { transform: scale(1.2); }
+    .bottom-nav button.active { color: #2a7cf7; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      Checkout
+    </div>
+
+    <div class="checkout-container">
+      <h3>🛍️ Order Summary</h3>
+      <div id="checkout-items"></div>
+      <div class="total-section">Total: <span id="total-price">RM0.00</span></div>
+
+      <h3>📦 Delivery Details</h3>
+      <form id="checkout-form">
+        <input type="text" id="name" placeholder="Full Name" required />
+        <input type="text" id="address" placeholder="Delivery Address" required />
+        <input
+          type="tel"
+          id="phone"
+          placeholder="Phone Number"
+          required
+          pattern="^(\+?60\d{8,10}|\d{8,12})$"
+          title="Enter a valid Malaysian phone number"
+        />
+        <label for="payment-method">Payment Method:</label>
+        <select id="payment-method" required>
+          <option value="">Select Payment Method</option>
+          <option value="credit-card">Credit/Debit Card</option>
+          <option value="paypal">PayPal</option>
+          <option value="cod">Cash on Delivery</option>
+        </select>
+        <button type="submit" class="confirm-btn">Confirm Order</button>
+      </form>
+    </div>
+
+    <nav class="bottom-nav">
+      <button onclick="window.location.href='index.html'">🏠</button>
+      <button onclick="window.location.href='cart.html'" class="active">🛒</button>
+      <button onclick="window.location.href='profile.html'">👤</button>
+    </nav>
+  </div>
+
+  <script>
+    function goBack() { window.history.back(); }
+
+    // Load cart
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const checkoutContainer = document.getElementById("checkout-items");
+    const totalElement = document.getElementById("total-price");
+
+    let total = 0;
+    if (cart.length > 0) {
+      checkoutContainer.innerHTML = "";
+      cart.forEach(item => {
+        const div = document.createElement("div");
+        div.classList.add("checkout-item");
+        div.innerHTML = `
+          <img src="${item.image}" alt="${item.name}">
+          <div class="checkout-item-details">
+            <p><strong>${item.name}</strong></p>
+            <p>Quantity: ${item.quantity}</p>
+            <p>Price: RM${(item.price * item.quantity).toFixed(2)}</p>
+          </div>
+        `;
+        checkoutContainer.appendChild(div);
+        total += item.price * item.quantity;
+      });
+    } else {
+      checkoutContainer.innerHTML = "<p>Your cart is empty.</p>";
+    }
+    totalElement.textContent = `RM${total.toFixed(2)}`;
+
+    // Confirm order
+    document.getElementById("checkout-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (cart.length === 0) { alert("Your cart is empty!"); return; }
+
+      const name = document.getElementById("name").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const paymentMethod = document.getElementById("payment-method").value;
+      const phoneRegex = /^(\+?60\d{8,10}|\d{8,12})$/;
+      if (!phoneRegex.test(phone)) { alert("Invalid phone number!"); return; }
+
+      const activeOrders = JSON.parse(localStorage.getItem("activeOrders")) || [];
+      const newOrders = cart.map(item => ({
+        productId: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        image: item.image,
+        status: "Shipped",
+        delivery: { name, address, phone },
+        paymentMethod
+      }));
+
+      localStorage.setItem("activeOrders", JSON.stringify([...activeOrders, ...newOrders]));
+      localStorage.removeItem("cart");
+
+      window.location.href = "confirmation.html";
+    });
+  </script>
+</body>
+</html>
